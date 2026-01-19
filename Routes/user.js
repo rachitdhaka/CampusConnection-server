@@ -61,6 +61,40 @@ UserRouter.get("/dashboard", async (req, res) => {
   }
 });
 
+UserRouter.put("/update", async (req, res) => {
+  const { email, ...updateFields } = req.body;
+
+  if (!email) {
+    return res.status(400).json({
+      message: "Email is required to identify the user",
+    });
+  }
+
+  try {
+    const updatedUser = await userModel.findOneAndUpdate(
+      { email },
+      { $set: updateFields },
+      { new: true, runValidators: true },
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    res.json({
+      message: "Profile updated successfully",
+      user: updatedUser,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error updating profile",
+      error: error.message || error,
+    });
+  }
+});
+
 module.exports = {
   UserRouter,
 };
