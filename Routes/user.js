@@ -95,10 +95,17 @@ UserRouter.put("/update", async (req, res) => {
   }
 });
 
-UserRouter.get("/profile", userAuthMiddleware, async (req, res) => {
+UserRouter.get("/profile", async (req, res) => {
+  const { email } = req.query;
+
+  if (!email) {
+    return res.status(400).json({
+      message: "Email is required to identify the user",
+    });
+  }
+
   try {
-    const userId = req.userId;
-    const user = await userModel.findById(userId);
+    const user = await userModel.findOne({ email });
 
     if (!user) {
       return res.status(404).json({
