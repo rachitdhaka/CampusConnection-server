@@ -95,6 +95,28 @@ UserRouter.put("/update", async (req, res) => {
   }
 });
 
+UserRouter.get("/profile", userAuthMiddleware, async (req, res) => {
+  try {
+    const userId = req.userId;
+    const user = await userModel.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    res.json({
+      user,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching profile",
+      error: error.message,
+    });
+  }
+});
+
 module.exports = {
   UserRouter,
 };
